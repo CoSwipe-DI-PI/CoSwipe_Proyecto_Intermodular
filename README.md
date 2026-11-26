@@ -2,6 +2,10 @@
 
 **CoSwipe** es una aplicación móvil multiplataforma diseñada para eliminar de raíz la parálisis de elección al decidir qué película ver, qué serie empezar o a qué videojuego jugar en grupo. 
 
+![Android Studio](https://img.shields.io/badge/Android%20Studio-%233DDC84.svg?style=for-the-badge&logo=android-studio&logoColor=white)
+![Kotlin](https://img.shields.io/badge/kotlin-%237F52FF.svg?style=for-the-badge&logo=kotlin&logoColor=white)
+
+
 A través de un sistema de votación en tiempo real intuitivo y basado en gestos (*swiping*), **CoSwipe** permite a parejas, compañeros de piso y comunidades de Discord alcanzar un consenso unánime en cuestión de segundos. Su gran valor diferencial radica en un acceso 100% libre de fricción: sin registros obligatorios, sin contraseñas y mediante un código PIN o QR de acceso instantáneo.
 
 ---
