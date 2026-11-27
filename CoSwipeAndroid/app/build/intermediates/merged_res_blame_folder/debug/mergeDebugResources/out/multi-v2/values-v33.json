@@ -1,0 +1,28 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.coswipe.app-mergeDebugResources-51:/values-v33/values-v33.xml",
+            "map": [
+                {
+                    "source": "C:\\Users\\DAM2\\Desktop\\CoSwipeAndroid\\app\\src\\main\\res\\values-v33\\themes.xml",
+                    "from": {
+                        "startLines": "1",
+                        "startColumns": "4",
+                        "startOffsets": "16",
+                        "endLines": "9",
+                        "endColumns": "12",
+                        "endOffsets": "621"
+                    },
+                    "to": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endLines": "10",
+                        "endColumns": "12",
+                        "endOffsets": "660"
+                    }
+                }
+            ]
+        }
+    ]
+}

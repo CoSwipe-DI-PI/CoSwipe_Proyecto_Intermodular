@@ -1,0 +1,18 @@
+[
+    {
+        "merged": "com.coswipe.app-debug-53:/drawable-nodpi_coswipe_icon.png.flat",
+        "source": "com.coswipe.app-main-55:/drawable-nodpi/coswipe_icon.png"
+    },
+    {
+        "merged": "com.coswipe.app-debug-53:/drawable_coswipe_launch_background.xml.flat",
+        "source": "com.coswipe.app-main-55:/drawable/coswipe_launch_background.xml"
+    },
+    {
+        "merged": "com.coswipe.app-debug-53:/drawable_ic_coswipe.xml.flat",
+        "source": "com.coswipe.app-main-55:/drawable/ic_coswipe.xml"
+    },
+    {
+        "merged": "com.coswipe.app-debug-53:/drawable-nodpi_coswipe_logo.png.flat",
+        "source": "com.coswipe.app-main-55:/drawable-nodpi/coswipe_logo.png"
+    }
+]
