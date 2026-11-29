@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "840303517575",
+    "project_id": "coswipe",
+    "storage_bucket": "coswipe.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:840303517575:android:9f93d3d7a8355fd905bd22",
+        "android_client_info": {
+          "package_name": "com.coswipe.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDJ_389dkgNWvWBBQfPyyRevaT3EhRasz0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
