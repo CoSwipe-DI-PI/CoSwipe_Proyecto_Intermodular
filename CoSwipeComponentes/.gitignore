@@ -1,0 +1,18 @@
+# Gradle y compilación
+.gradle/
+build/
+*/build/
+
+# Android Studio
+.idea/
+*.iml
+.kotlin/
+captures/
+
+# Configuración local (ruta del SDK y tokens de TMDB/IGDB)
+local.properties
+
+# Otros
+*.apk
+*.aab
+.DS_Store
