@@ -29,6 +29,7 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     testImplementation(platform("org.junit:junit-bom:5.14.1"))
     testImplementation("org.junit.jupiter:junit-jupiter-api")
+    testImplementation("org.junit.jupiter:junit-jupiter-params")
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     androidTestImplementation(platform("org.junit:junit-bom:5.14.1"))
@@ -38,15 +39,15 @@ dependencies {
     androidTestImplementation("androidx.test:runner:1.6.2")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
-    // Genera coswipe-componentes-1.0.jar con el código compilado de los componentes,
-    // para usarlo en otros proyectos Android con Jetpack Compose.
-    tasks.register<Copy>("jarComponentes") {
-        group = "build"
-        description = "Genera el JAR de los componentes"
-        dependsOn("assembleRelease")
-        from(zipTree(layout.buildDirectory.file("outputs/aar/componentes-release.aar").get().asFile)) {
-            include("classes.jar")
-            rename { "coswipe-componentes-${project.version}.jar" }
-        }
-        into(layout.buildDirectory.dir("outputs/jar"))
+
+// Genera el JAR con el código de los componentes, como en el repositorio.
+tasks.register<Copy>("jarComponentes") {
+    group = "build"
+    description = "Genera el JAR de los componentes"
+    dependsOn("assembleRelease")
+    from({ zipTree(layout.buildDirectory.file("outputs/aar/componentes-release.aar").get().asFile) }) {
+        include("classes.jar")
+        rename { "coswipe-componentes-${project.version}.jar" }
+    }
+    into(layout.buildDirectory.dir("outputs/jar"))
 }

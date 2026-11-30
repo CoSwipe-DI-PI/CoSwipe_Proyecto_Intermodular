@@ -7,17 +7,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.coswipe.app.viewmodel.UiState
 
-/**
- * Pantalla de resultado de la votación.
- *
- * Si todos los participantes han dado "me gusta" al mismo contenido, lo muestra como
- * "match". Si no, informa de que no ha habido coincidencia y sugiere cambiar los filtros.
- * En salas online, el anfitrión puede además eliminar la sala para todos.
- *
- * @param s Estado actual de la interfaz.
- * @param onDelete Se llama al pulsar "Eliminar sala para todos" (antes se pide confirmación).
- * @param onExit Se llama al pulsar "Volver al inicio".
- */
 @Composable fun ResultsScreen(s: UiState, onDelete: () -> Unit, onExit: () -> Unit) {
     val room = s.room ?: return
     val match = room.match

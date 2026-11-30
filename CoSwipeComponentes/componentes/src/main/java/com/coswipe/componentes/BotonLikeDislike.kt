@@ -10,21 +10,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 
-/**
- * Pareja de botones para votar una tarjeta: "Pasar" (rojo) y "Me gusta" (verde).
- *
- * Es independiente de la lógica de la app: solo avisa de qué botón se ha pulsado
- * mediante [onVoto]. Recuerda el último voto ([EstadoVoto]) para indicarlo a los
- * lectores de pantalla como descripción del estado (accesibilidad).
- *
- * Etiquetas de prueba (`testTag`): `botonLike` y `botonDislike`.
- *
- * @param onVoto Se llama en cada pulsación con [VotoComponente.LIKE] o [VotoComponente.DISLIKE].
- * @param modifier Modificador para ajustar tamaño, márgenes, etc.
- * @param habilitado `false` para desactivar los dos botones (por ejemplo, mientras se envía un voto).
- * @param textoLike Texto del botón "Me gusta".
- * @param textoDislike Texto del botón "Pasar".
- */
+/** Dos botones independientes del negocio. Cada pulsación emite LIKE o DISLIKE. */
 @Composable
 fun BotonLikeDislike(
     onVoto: (VotoComponente) -> Unit = {}, modifier: Modifier = Modifier,

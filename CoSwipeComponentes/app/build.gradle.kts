@@ -28,14 +28,11 @@ android {
             buildConfigField("String", it, config(it))
         }
     }
+    testOptions { unitTests.all { it.useJUnitPlatform() } }
     buildFeatures { compose = true; buildConfig = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-    }
-    // Los tests unitarios de la app usan JUnit 5
-    testOptions {
-        unitTests.all { it.useJUnitPlatform() }
     }
 }
 kotlin { jvmToolchain(17) }
@@ -60,11 +57,9 @@ dependencies {
     implementation(platform("com.google.firebase:firebase-bom:34.5.0"))
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-firestore")
-    // Tests unitarios (JUnit 5)
     testImplementation(platform("org.junit:junit-bom:5.14.1"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-    // Tests de interfaz (Compose UI Testing) e integración con Firebase
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation(platform("androidx.compose:compose-bom:2025.10.01"))

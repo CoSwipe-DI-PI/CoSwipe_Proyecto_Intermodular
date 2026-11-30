@@ -4,7 +4,9 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import com.coswipe.app.domain.Vote
@@ -24,8 +26,8 @@ import com.coswipe.componentes.PanelEstadoSala
  * - Con los botones del componente `BotonLikeDislike`. Se vuelven a crear con cada
  *   tarjeta (`key(item.id)`) para que no conserven el voto de la anterior.
  *
- * También muestra el número de participantes (`IndicadorParticipantesSala`) y el estado
- * de la conexión (`PanelEstadoSala`).
+ * Muestra el número de participantes (`IndicadorParticipantesSala`) y el estado
+ * de la conexión (`PanelEstadoSala`) juntos en la cabecera.
  *
  * Solo se muestra si la sala está en votación y al usuario le quedan tarjetas.
  *
@@ -38,9 +40,27 @@ import com.coswipe.componentes.PanelEstadoSala
     if (room.phase != Phase.VOTING) return
     val item = room.nextFor(s.uid) ?: return
     Page(tr("Votación", "Voting"), onExit) { padding -> ScrollBody(padding) {
+        Row(
+            modifier = Modifier.fillMaxWidth().testTag("cabeceraVotacion"),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IndicadorParticipantesSala(
+                numero = room.members.size,
+                modifier = Modifier.weight(1f),
+                etiqueta = tr("Participantes", "Participants")
+            )
+            PanelEstadoSala(
+                conectado = false,
+                modifier = Modifier.weight(1f),
+                textoDesconectado = if (s.online) {
+                    tr("Conexión no verificada", "Connection unverified")
+                } else {
+                    tr("Sala local · sin servidor", "Local room · no server")
+                }
+            )
+        }
         Badge(categoryLabel(room.filters.category).uppercase())
-        IndicadorParticipantesSala(numero = room.members.size, etiqueta = tr("Participantes", "Participants"))
-        PanelEstadoSala(conectado = false, textoDesconectado = if (s.online) tr("Conexión no verificada", "Connection unverified") else tr("Sala local · sin servidor", "Local room · no server"))
         Text(tr("¿Cuál es tu veredicto?", "What’s the verdict?"), style = MaterialTheme.typography.headlineMedium)
         Text(tr("Desliza a la derecha si te gusta, a la izquierda para pasar.", "Swipe right to like, left to pass."), style = MaterialTheme.typography.bodyMedium)
         var drag by remember(item.id) { mutableFloatStateOf(0f) }

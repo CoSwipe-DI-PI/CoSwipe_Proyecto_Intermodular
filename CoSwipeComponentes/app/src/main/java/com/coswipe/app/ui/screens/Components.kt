@@ -27,7 +27,6 @@ import com.coswipe.app.domain.Language
 import com.coswipe.componentes.IndicadorParticipantesSala
 import com.coswipe.componentes.PanelEstadoSala
 
-/** Menú desplegable de la barra superior para cambiar entre español e inglés. */
 @Composable private fun LanguageMenu() {
     var expanded by remember { mutableStateOf(false) }
     val language = LocalLanguage.current
@@ -40,15 +39,6 @@ import com.coswipe.componentes.PanelEstadoSala
         }
     }
 }
-
-/**
- * Estructura común de todas las pantallas: barra superior con el logo de CoSwipe,
- * el botón "Salir" (opcional) y el selector de idioma.
- *
- * @param title Título de la pantalla. Se usa en la descripción de accesibilidad del logo.
- * @param onExit Acción del botón "Salir", o `null` para no mostrarlo.
- * @param content Contenido de la pantalla. Recibe el margen que deja la barra superior.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable fun Page(title: String, onExit: (() -> Unit)? = null, content: @Composable (PaddingValues) -> Unit) {
     Scaffold(containerColor = MaterialTheme.colorScheme.background, topBar = {
@@ -59,43 +49,16 @@ import com.coswipe.componentes.PanelEstadoSala
             })
     }, content = content)
 }
-
-/**
- * Cuerpo de pantalla con scroll vertical, centrado y con un ancho máximo de 600 dp
- * para que se vea bien en tablets.
- *
- * @param padding Margen recibido de [Page].
- * @param content Elementos de la pantalla, colocados en columna con separación de 16 dp.
- */
 @Composable fun ScrollBody(padding: PaddingValues, content: @Composable ColumnScope.() -> Unit) {
     Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
         Column(Modifier.widthIn(max = 600.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp), content = content)
     }
 }
-
-/**
- * Etiqueta destacada con fondo redondeado, por ejemplo "SALA ABIERTA".
- *
- * @param text Texto de la etiqueta.
- */
 @Composable fun Badge(text: String) {
     Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(20.dp)) {
         Text(text, Modifier.padding(horizontal = 12.dp, vertical = 6.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
     }
 }
-
-/**
- * Tarjeta con el código de la sala para invitar a otros participantes.
- *
- * Muestra el código en dos grupos de 3 caracteres (por ejemplo, "AB2 3CD"), el número
- * de participantes (componente `IndicadorParticipantesSala`) y el estado de la conexión
- * (componente `PanelEstadoSala`). Permite copiar el código y, en salas online, compartir
- * una invitación con otras apps (WhatsApp, correo…).
- *
- * @param code Código PIN de la sala.
- * @param online `true` si la sala es online; solo entonces se muestra "Compartir".
- * @param members Número de participantes.
- */
 @Composable fun RoomCode(code: String, online: Boolean, members: Int) {
     val clipboard = LocalClipboardManager.current
     val context = LocalContext.current
@@ -117,17 +80,6 @@ import com.coswipe.componentes.PanelEstadoSala
         }
     }
 }
-
-/**
- * Tarjeta de una película, serie o videojuego obtenida de TMDB o IGDB.
- *
- * Muestra la portada (o un degradado con el título si no hay imagen), el título,
- * la valoración sobre 10, la sinopsis, los géneros y las plataformas.
- * En inglés usa el título y la sinopsis en inglés si están disponibles.
- *
- * @param item Contenido a mostrar.
- * @param modifier Modificador opcional; en la votación se usa para detectar el deslizamiento.
- */
 @Composable fun ContentCard(item: Content, modifier: Modifier = Modifier) {
     val english = LocalLanguage.current == Language.EN
     val title = if (english) item.englishTitle.ifBlank { item.title } else item.title
@@ -153,27 +105,12 @@ import com.coswipe.componentes.PanelEstadoSala
         }
     }
 }
-
-/**
- * Grupo de chips seleccionables que pasan a la línea siguiente si no caben.
- * Se usa para elegir plataformas y géneros.
- *
- * @param values Opciones disponibles.
- * @param selected Opciones marcadas.
- * @param onToggle Se llama al pulsar un chip, con su valor.
- * @param enabled `false` para desactivar los chips mientras hay una operación en curso.
- */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable fun FilterChips(values: List<String>, selected: Set<String>, onToggle: (String) -> Unit, enabled: Boolean) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         values.forEach { value -> FilterChip(selected = value in selected, onClick = { onToggle(value) }, label = { Text(optionLabel(value)) }, enabled = enabled) }
     }
 }
-
-/**
- * Texto de créditos de las fuentes de datos (TMDB, JustWatch e IGDB),
- * que exigen las condiciones de uso de la API de TMDB.
- */
 @Composable fun CatalogCredits() {
     Text(tr("Películas y series: TMDB. Disponibilidad: JustWatch a través de TMDB. Videojuegos: IGDB. CoSwipe no está avalada por TMDB.", "Movies and TV: TMDB. Availability: JustWatch via TMDB. Games: IGDB. CoSwipe is not endorsed by TMDB."), style = MaterialTheme.typography.bodySmall)
 }

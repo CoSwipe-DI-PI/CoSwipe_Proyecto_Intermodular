@@ -10,36 +10,12 @@ import androidx.navigation.compose.rememberNavController
 import com.coswipe.app.ui.screens.*
 import com.coswipe.app.viewmodel.CoSwipeViewModel
 
-/**
- * Punto de entrada de la interfaz de CoSwipe.
- *
- * Proporciona a todas las pantallas el idioma actual ([LocalLanguage]) y la función
- * para cambiarlo ([LocalSetLanguage]), y muestra la navegación entre pantallas.
- *
- * @param vm ViewModel principal con el estado y las acciones de la app.
- */
 @Composable fun CoSwipeNavigation(vm: CoSwipeViewModel) {
     val language by vm.language.collectAsStateWithLifecycle()
     CompositionLocalProvider(LocalLanguage provides language, LocalSetLanguage provides vm::setLanguage) {
         NavigationContent(vm)
     }
 }
-
-/**
- * Navegación entre pantallas y diálogos comunes.
- *
- * La pantalla visible no se elige a mano: se calcula a partir de `UiState.route`
- * y, cada vez que cambia, se navega automáticamente a ella. Rutas: `home`, `loading`,
- * `setup`, `lobby`, `voting`, `waiting`, `more`, `results` y `closed`.
- *
- * También gestiona:
- * - El botón atrás del sistema: pide confirmación antes de salir de una sala.
- * - El diálogo de confirmación para salir de la sala.
- * - El diálogo de confirmación para eliminar la sala.
- * - El diálogo de error, traducido con [errorLabel], con opción de reconectar en salas online.
- *
- * @param vm ViewModel principal con el estado y las acciones de la app.
- */
 @Composable private fun NavigationContent(vm: CoSwipeViewModel) {
     val s by vm.state.collectAsStateWithLifecycle()
     val nav = rememberNavController()

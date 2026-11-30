@@ -5,52 +5,16 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import com.coswipe.app.domain.Language
 import com.coswipe.app.domain.Category
 
-/**
- * Idioma actual de la interfaz, accesible desde cualquier pantalla sin pasarlo como parámetro.
- * Por defecto, español.
- */
 val LocalLanguage = staticCompositionLocalOf { Language.ES }
-
-/** Función para cambiar el idioma de la interfaz, accesible desde cualquier pantalla. */
 val LocalSetLanguage = staticCompositionLocalOf<(Language) -> Unit> { {} }
-
-/**
- * Devuelve el texto en el idioma actual de la interfaz.
- *
- * Ejemplo: `tr("Salir", "Exit")`.
- *
- * @param es Texto en español.
- * @param en Texto en inglés.
- * @return El texto que corresponde al idioma actual.
- */
 @Composable fun tr(es: String, en: String): String = if (LocalLanguage.current == Language.EN) en else es
-
-/**
- * Devuelve el nombre de una categoría traducido al idioma actual.
- *
- * @param category Categoría de contenido.
- * @return Por ejemplo, "Películas" o "Movies".
- */
 @Composable fun categoryLabel(category: Category): String = when (category) {
     Category.MOVIE -> tr("Películas", "Movies")
     Category.TV -> tr("Series", "TV shows")
     Category.GAME -> tr("Videojuegos", "Video games")
 }
-
-/** Traducción al inglés de los géneros y modos de juego que no se escriben igual en los dos idiomas. */
 private val genres = mapOf("Acción" to "Action", "Comedia" to "Comedy", "Terror" to "Horror", "Ciencia ficción" to "Sci-fi", "Suspense" to "Thriller", "Animación" to "Animation", "Romance" to "Romance", "Cooperativo" to "Co-op", "Multijugador" to "Multiplayer", "Estrategia" to "Strategy", "Deportes" to "Sports")
-
-/**
- * Traduce el nombre de un género o una plataforma al idioma actual.
- *
- * Los valores se guardan en español. Las plataformas no se traducen porque son nombres propios.
- *
- * @param value Valor en español, tal como aparece en `Options`.
- * @return El valor traducido, o el original si no tiene traducción.
- */
 @Composable fun optionLabel(value: String): String = if (LocalLanguage.current == Language.EN) genres[value] ?: value else value
-
-/** Traducción al inglés de los mensajes de error que lanza la app (en español). */
 private val errors = mapOf(
     "No existe esa sala de demostración." to "No room with that code exists on this device.",
     "Sala no encontrada." to "Room not found.",
@@ -81,17 +45,6 @@ private val errors = mapOf(
     "La sala no existe." to "The room does not exist.",
     "Categoría inválida." to "Invalid category.", "Estado inválido." to "Invalid status.", "Sala inválida." to "Invalid room.", "Fecha inválida." to "Invalid date."
 )
-
-/**
- * Convierte un mensaje de error de la app en un texto para mostrar al usuario en su idioma.
- *
- * - Los errores HTTP de TMDB o IGDB se muestran con un mensaje sobre la conexión y las credenciales.
- * - Los errores conocidos se traducen con la tabla [errors].
- * - Cualquier otro error se sustituye por un mensaje genérico, para no mostrar detalles técnicos.
- *
- * @param value Mensaje original de la excepción.
- * @return Mensaje para mostrar en el diálogo de error.
- */
 @Composable fun errorLabel(value: String): String {
     val en = LocalLanguage.current == Language.EN
     val http = Regex("HTTP (\\d{3})").find(value)?.groupValues?.get(1)

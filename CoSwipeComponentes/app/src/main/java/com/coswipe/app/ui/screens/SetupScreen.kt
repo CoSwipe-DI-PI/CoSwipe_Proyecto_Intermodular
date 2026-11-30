@@ -12,30 +12,6 @@ import com.coswipe.componentes.BarraJugador
 import com.coswipe.componentes.Presupuesto
 import com.coswipe.componentes.Jugadores
 
-/**
- * Pantalla de configuración de la sala, solo visible para el anfitrión.
- *
- * Muestra el código de la sala y permite elegir los filtros de las tarjetas:
- * 1. La categoría (películas, series o videojuegos).
- * 2. Las plataformas.
- * 3. Los géneros.
- * 4. En videojuegos, el número de jugadores, con el componente `BarraJugador`.
- * 5. En videojuegos, el presupuesto, con el componente `BarraDinero`.
- *
- * Las opciones de plataformas y géneros cambian según la categoría elegida. Si no se
- * marca ninguna, no se filtra por ese criterio. Los jugadores y el presupuesto se guardan
- * en la sala, pero todavía no se aplican a la búsqueda.
- *
- * @param s Estado actual de la interfaz. Si no hay sala, no se muestra nada.
- * @param onCategory Se llama al elegir una categoría.
- * @param onGenre Se llama al marcar o desmarcar un género.
- * @param onPlatform Se llama al marcar o desmarcar una plataforma.
- * @param onJugadores Se llama con el nuevo número de jugadores al mover la barra.
- * @param onPresupuesto Se llama con el nuevo mínimo y máximo al mover la barra de presupuesto.
- * @param onSave Se llama al pulsar "Guardar configuración".
- * @param onStart Se llama al pulsar "Empezar a votar": obtiene las tarjetas de TMDB o IGDB e inicia la votación.
- * @param onExit Se llama al pulsar "Salir".
- */
 @Composable fun SetupScreen(s: UiState, onCategory: (Category) -> Unit, onGenre: (String) -> Unit, onPlatform: (String) -> Unit, onJugadores: (Int) -> Unit, onPresupuesto: (Int, Int) -> Unit, onSave: () -> Unit, onStart: () -> Unit, onExit: () -> Unit) {
     val room = s.room ?: return
     Page(tr("Configurar sala", "Room setup"), onExit) { padding -> ScrollBody(padding) {

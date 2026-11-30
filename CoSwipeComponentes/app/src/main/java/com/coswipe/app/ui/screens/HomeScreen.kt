@@ -11,19 +11,6 @@ import com.coswipe.app.utilidades.GeneradorCodigo
 import com.coswipe.componentes.CampoPin
 import com.coswipe.app.viewmodel.UiState
 
-/**
- * Pantalla de inicio: el usuario crea una sala o se une a una existente con su código.
- *
- * El código se escribe en el componente `CampoPin`, configurado con el alfabeto de los
- * códigos de sala (sin I, O, 0 ni 1), que lo normaliza mientras se escribe y avisa si
- * está incompleto. El botón "Unirse a la sala" solo se activa cuando el código es válido.
- * Mientras hay una operación en curso, el campo y los botones se desactivan.
- *
- * @param s Estado actual de la interfaz.
- * @param onPin Se llama al escribir en el campo del código de sala.
- * @param onJoin Se llama al pulsar "Unirse a la sala".
- * @param onCreate Se llama al pulsar "Crear sala".
- */
 @Composable fun HomeScreen(s: UiState, onPin: (String) -> Unit, onJoin: () -> Unit, onCreate: () -> Unit) {
     Page("CoSwipe") { padding -> ScrollBody(padding) {
         Badge(tr("DECIDID JUNTOS", "DECIDE TOGETHER"))

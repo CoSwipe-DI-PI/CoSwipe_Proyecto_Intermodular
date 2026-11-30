@@ -10,34 +10,10 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 
-/**
- * Obtiene el contenido de las tarjetas desde las APIs de TMDB e IGDB.
- *
- * - **Películas y series:** API v3 de TMDB (`/discover`), ordenadas por popularidad,
- *   con disponibilidad en plataformas de streaming por suscripción en España.
- * - **Videojuegos:** API v4 de IGDB (`/games`), solo juegos con valoración superior a 70 y con portada.
- *
- * Los tokens de acceso (`TMDB_TOKEN`, `IGDB_CLIENT_ID` e `IGDB_TOKEN`) se leen de
- * `local.properties` a través de [BuildConfig].
- */
 class ContentRepository : CatalogRepository {
-    /** Elige la API según la categoría y hace la petición en el hilo de entrada/salida. */
     override suspend fun getPage(filters: Filters, cursor: Long?): CatalogPage = withContext(Dispatchers.IO) {
         if (filters.category == Category.GAME) games(filters, cursor) else tmdb(filters, cursor?.toInt() ?: 1)
     }
-
-    /**
-     * Hace una petición HTTP y devuelve el cuerpo de la respuesta.
-     *
-     * Si hay [body], la petición es POST (la usa IGDB); si no, GET (la usa TMDB).
-     * Espera como máximo 12 segundos para conectar y otros 12 para leer.
-     *
-     * @param url Dirección de la API.
-     * @param headers Cabeceras, por ejemplo la de autorización con el token.
-     * @param body Consulta a enviar, o `null` para una petición GET.
-     * @return El texto JSON de la respuesta.
-     * @throws IllegalStateException Si la API responde con un código HTTP de error.
-     */
     private fun request(url: String, headers: Map<String, String>, body: String? = null): String {
         val connection = URL(url).openConnection() as HttpURLConnection
         try {
@@ -56,11 +32,7 @@ class ContentRepository : CatalogRepository {
             return connection.inputStream.bufferedReader().use { it.readText() }
         } finally { connection.disconnect() }
     }
-
-    /** Codifica un texto para usarlo en una URL. */
     private fun encode(value: String) = URLEncoder.encode(value, "UTF-8")
-
-    /** Convierte un array JSON en una lista de sus objetos, ignorando lo que no sea objeto. */
     private fun JSONArray.objects(): List<JSONObject> {
         val result = mutableListOf<JSONObject>()
         for (i in 0 until length()) {
@@ -71,11 +43,7 @@ class ContentRepository : CatalogRepository {
         }
         return result
     }
-
-    /** Lee un campo de texto del JSON, devolviendo una cadena vacía si es nulo o no existe. */
     private fun JSONObject.string(key: String) = if (isNull(key)) "" else optString(key, "")
-
-    /** Lee una valoración del JSON, o `null` si no existe o es 0. */
     private fun JSONObject.rating(key: String): Double? {
         val value = optDouble(key, Double.NaN)
         if (value.isFinite() && value > 0.0) {
@@ -83,23 +51,6 @@ class ContentRepository : CatalogRepository {
         }
         return null
     }
-
-    /**
-     * Obtiene una página de películas o series de TMDB.
-     *
-     * Pasos:
-     * 1. Traduce los géneros y plataformas elegidos a los IDs de TMDB.
-     * 2. Busca en `/discover`, ordenado por popularidad en la región de España, en español.
-     * 3. Repite la búsqueda en inglés para tener el título y la sinopsis en los dos idiomas.
-     * 4. Si se han elegido plataformas, comprueba para cada título en qué plataformas de
-     *    suscripción está disponible en España y descarta los que no estén en ninguna.
-     *
-     * @param f Filtros de la sala.
-     * @param page Número de página (empieza en 1; TMDB permite como máximo 500).
-     * @return La página de contenido y el número de la siguiente, o `null` si es la última.
-     * @throws IllegalStateException Si falta `TMDB_TOKEN` en `local.properties`.
-     * @throws IllegalArgumentException Si se piden géneros que TMDB no tiene para series.
-     */
     private fun tmdb(f: Filters, page: Int): CatalogPage {
         check(BuildConfig.TMDB_TOKEN.isNotBlank()) { "Configura TMDB_TOKEN en local.properties." }
         val headers = mapOf("Authorization" to "Bearer ${BuildConfig.TMDB_TOKEN}")
@@ -162,26 +113,6 @@ class ContentRepository : CatalogRepository {
         }
         return CatalogPage(items.distinctBy { it.id }, next)
     }
-
-    /**
-     * Obtiene una página de videojuegos de IGDB.
-     *
-     * Construye una consulta en el lenguaje de IGDB (Apicalypse) con estas condiciones:
-     * valoración superior a 70, con portada, y los géneros, modos de juego y plataformas elegidos.
-     * "Cooperativo" y "Multijugador" se buscan como modos de juego; cada plataforma
-     * ("PlayStation", "Nintendo"…) agrupa varias consolas de IGDB.
-     *
-     * Las preferencias de jugadores y presupuesto se guardan en la sala, pero todavía
-     * no se usan en esta consulta.
-     *
-     * La paginación es por ID: se piden 20 juegos ordenados de mayor a menor ID, y la
-     * página siguiente empieza por debajo del último ID recibido.
-     *
-     * @param f Filtros de la sala.
-     * @param cursor ID del último juego de la página anterior, o `null` para la primera.
-     * @return La página de juegos (valoración convertida a escala de 0 a 10) y el cursor siguiente.
-     * @throws IllegalStateException Si faltan `IGDB_CLIENT_ID` o `IGDB_TOKEN` en `local.properties`.
-     */
     private fun games(f: Filters, cursor: Long?): CatalogPage {
         check(BuildConfig.IGDB_TOKEN.isNotBlank() && BuildConfig.IGDB_CLIENT_ID.isNotBlank()) { "Configura IGDB_CLIENT_ID e IGDB_TOKEN en local.properties." }
         val genreIds = mapOf("RPG" to 12, "Acción" to 4, "Shooter" to 5, "Indie" to 32, "Estrategia" to 15, "Deportes" to 14)

@@ -11,44 +11,12 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
 
-/**
- * Crea el repositorio de salas online, ya envuelto en [SalaService] para validar los datos.
- *
- * @param context Contexto de Android para localizar Firebase.
- * @return El repositorio listo para usar, o `null` si Firebase no está configurado
- * (por ejemplo, si falta `google-services.json`).
- */
 fun firebaseRepository(context: Context): RoomRepository? = FirebaseService.from(context)?.let { SalaService(FirebaseRoomRepository(it)) }
 
-/**
- * Repositorio de salas compartidas en tiempo real con Cloud Firestore.
- *
- * Cada sala es un documento de la colección `salas` cuyo ID es el código PIN.
- * Los usuarios se identifican con la autenticación anónima de Firebase.
- *
- * Todos los cambios se hacen dentro de una transacción: se lee la sala, se aplica
- * la regla de [RoomLogic] y se guarda el resultado. Así, si dos participantes votan
- * a la vez, ningún voto se pierde. Si la sala pasa a [Phase.CLOSED], se borra el documento.
- *
- * Los campos del documento se guardan en español (`anfitrionId`, `participantes`,
- * `tarjetas`, `votos`, `jugadores`, `presupuestoMinimo`…) para que coincidan con las
- * reglas de seguridad de Firestore.
- *
- * @param service Acceso a la autenticación y a la base de datos de Firebase.
- */
 class FirebaseRoomRepository(private val service: FirebaseService) : RoomRepository {
     private val db = service.db
-
-    /** Referencia al documento de Firestore de una sala. */
     private fun ref(code: String) = db.collection("salas").document(code)
     override suspend fun userId() = service.autenticar()
-
-    /**
-     * Crea una sala probando hasta 5 códigos aleatorios hasta encontrar uno libre.
-     *
-     * Un código ocupado por una sala de otra persona puede dar error de permisos en lugar
-     * de "existe"; en ese caso también se prueba con otro código.
-     */
     override suspend fun create(alias: String): Room {
         val uid = userId()
         var denied: FirebaseFirestoreException? = null
@@ -68,23 +36,10 @@ class FirebaseRoomRepository(private val service: FirebaseService) : RoomReposit
         denied?.let { throw it }
         error("No se pudo generar un código libre.")
     }
-
-    /** Lee la sala directamente del servidor (no de la caché) para obtener su estado real. */
     override suspend fun get(code: String): Room? {
         userId(); val snapshot = ref(code).get(Source.SERVER).await()
         return if (snapshot.exists()) snapshot.toRoom() else null
     }
-
-    /**
-     * Aplica un cambio a la sala dentro de una transacción de Firestore.
-     *
-     * Lee la sala, aplica [action] y guarda el resultado solo si ha cambiado.
-     * Si la sala pasa a [Phase.CLOSED], borra el documento.
-     *
-     * @param code Código de la sala.
-     * @param action Regla de [RoomLogic] que recibe la sala y el UID del usuario.
-     * @return La sala tras el cambio.
-     */
     private suspend fun change(code: String, action: (Room, String) -> Room): Room {
         val uid = userId(); val document = ref(code)
         return db.runTransaction { tx ->
@@ -96,13 +51,6 @@ class FirebaseRoomRepository(private val service: FirebaseService) : RoomReposit
         }.await()
     }
     override suspend fun join(code: String, alias: String) = change(code) { room, uid -> RoomLogic.join(room, uid, alias) }
-
-    /**
-     * Escucha los cambios del documento de la sala en tiempo real.
-     *
-     * Si el documento se borra en el servidor, emite una sala en [Phase.CLOSED].
-     * Al dejar de observar, se elimina el listener de Firestore.
-     */
     override fun observe(code: String) = callbackFlow {
         val registration = ref(code).addSnapshotListener { snapshot, error ->
             if (error != null) close(error)
@@ -115,24 +63,12 @@ class FirebaseRoomRepository(private val service: FirebaseService) : RoomReposit
     }
     override suspend fun configure(code: String, filters: Filters) { change(code) { r, u -> RoomLogic.configure(r, u, filters) } }
     override suspend fun start(code: String, filters: Filters, deck: List<Content>) { change(code) { r, u -> RoomLogic.start(r, u, filters, deck) } }
-
-    /** Registra un voto sin finalizar la sala automáticamente: el anfitrión la finaliza con [finalize]. */
     override suspend fun vote(code: String, contentId: String, vote: Vote) { change(code) { r, u -> RoomLogic.vote(r, u, contentId, vote, autoFinish = false) } }
     override suspend fun finalize(code: String) { change(code) { r, u -> RoomLogic.finalize(r, u) } }
     override suspend fun delete(code: String) { change(code) { r, u -> RoomLogic.delete(r, u) } }
     override suspend fun leave(code: String) { change(code) { r, u -> RoomLogic.leave(r, u) } }
 }
 
-/**
- * Convierte una sala en el mapa de campos que se guarda en Firestore.
- *
- * Traduce las fases y categorías a los valores en español del documento
- * (por ejemplo, [Phase.VOTING] → `"VOTACION"`, [Category.MOVIE] → `"PELICULA"`).
- * También guarda las preferencias de juego (jugadores y presupuesto) y qué participantes
- * han terminado de votar (`completados`).
- *
- * @throws IllegalStateException Si la sala está en [Phase.CLOSED], porque esas salas se borran.
- */
 private fun Room.toMap(): Map<String, Any> = mapOf(
     "codigo" to code, "anfitrionId" to hostId, "fechaCreacion" to createdAt,
     "participantes" to aliases, "estado" to when (phase) { Phase.LOBBY -> "ESPERANDO"; Phase.VOTING -> "VOTACION"; Phase.FINALIZED -> "FINALIZADA"; Phase.CLOSED -> error("No se guarda una sala eliminada") },
@@ -143,22 +79,8 @@ private fun Room.toMap(): Map<String, Any> = mapOf(
     "tarjetaIds" to deck.map { it.id }, "votos" to votes.mapValues { (_, choices) -> choices.mapValues { it.value.name } },
     "completados" to members.filter(::finished).associateWith { true }
 )
-
-/** Convierte un valor de Firestore en mapa, o en un mapa vacío si no lo es. */
 private fun Any?.asMap(): Map<*, *> = this as? Map<*, *> ?: emptyMap<Any, Any>()
-
-/** Convierte un valor de Firestore en lista de textos, ignorando lo que no sea texto. */
 private fun Any?.strings(): List<String> = (this as? List<*>)?.filterIsInstance<String>().orEmpty()
-
-/**
- * Convierte un documento de Firestore en una [Room]. Es la operación inversa de [toMap].
- *
- * Si faltan los campos de jugadores o presupuesto (salas creadas con versiones anteriores),
- * usa los valores por defecto (2 jugadores, de 20 € a 80 €) y los ajusta a sus límites.
- *
- * @throws IllegalStateException Si el documento no existe o le faltan campos
- * obligatorios o tienen valores no válidos (categoría, estado, anfitrión o fecha).
- */
 private fun DocumentSnapshot.toRoom(): Room {
     check(exists()) { "La sala no existe." }
     val deck = (get("tarjetas") as? List<*>).orEmpty().map { raw ->
@@ -216,12 +138,6 @@ private fun DocumentSnapshot.toRoom(): Room {
     )
 }
 
-/**
- * Lee un texto de Firestore.
- *
- * @param valor Valor leído del documento.
- * @return El texto, o una cadena vacía si el valor no existe o no es texto.
- */
 private fun texto(valor: Any?): String {
     if (valor is String) {
         return valor
