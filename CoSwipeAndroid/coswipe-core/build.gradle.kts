@@ -18,7 +18,6 @@ kotlin {
 }
 
 dependencies {
-    // Flow se usa en RoomRepository, que es parte de la API pública del módulo
     api("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
 
     testImplementation(platform("org.junit:junit-bom:5.13.4"))

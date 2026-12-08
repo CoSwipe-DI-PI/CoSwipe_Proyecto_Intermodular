@@ -6,4 +6,4 @@ dependencyResolutionManagement {
 rootProject.name = "CoSwipeAndroid"
 include(":app")
 include(":coswipe-core")
-
+include(":componentes")

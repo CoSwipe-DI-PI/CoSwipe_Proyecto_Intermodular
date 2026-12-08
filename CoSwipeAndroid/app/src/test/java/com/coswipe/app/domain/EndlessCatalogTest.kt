@@ -1,6 +1,6 @@
 package com.coswipe.app.domain
 
-import com.coswipe.app.data.DemoRoomRepository
+import com.coswipe.app.data.repository.DemoRoomRepository
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue

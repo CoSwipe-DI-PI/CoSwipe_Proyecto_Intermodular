@@ -2,7 +2,7 @@ package com.coswipe.app
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.coswipe.app.data.firebaseRepository
+import com.coswipe.app.data.repository.firebaseRepository
 import com.coswipe.app.domain.*
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout

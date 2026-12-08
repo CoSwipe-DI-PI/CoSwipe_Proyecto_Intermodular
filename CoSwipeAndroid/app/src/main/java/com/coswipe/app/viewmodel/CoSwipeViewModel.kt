@@ -3,7 +3,10 @@ package com.coswipe.app.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.coswipe.app.data.*
+import com.coswipe.app.data.local.Preferences
+import com.coswipe.app.data.repository.ContentRepository
+import com.coswipe.app.data.repository.DemoRoomRepository
+import com.coswipe.app.data.repository.firebaseRepository
 import com.coswipe.app.domain.*
 import com.coswipe.app.servicio.SalaService
 import com.coswipe.app.utilidades.GeneradorCodigo
