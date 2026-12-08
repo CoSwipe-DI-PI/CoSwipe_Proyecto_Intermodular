@@ -44,14 +44,34 @@ app/
 </pre>
 
 ### coswipe-core
-librería que guarda las reglas de negocio de la aplicación sin depender de Android. Es Kotlin puro: no conoce pantallas, ni Firebase, ni el móvil.
-
+ 
+Librería que guarda las **reglas de negocio** de CoSwipe sin depender de Android. Es Kotlin puro: no conoce pantallas, ni Firebase, ni el móvil. En la arquitectura MVVM forma la parte más interna del **Model**.
+ 
 Contiene tres cosas:
-
-Los modelos de datos: qué es una sala (Room), un contenido (Content) o los filtros (Filters).
-Las reglas: cómo se detecta un match, cómo se genera y valida el PIN de una sala o cómo se carga el catálogo poco a poco.
-Los "contratos" (interfaces): dicen qué operaciones existen, como crear sala, votar u obtener el catálogo, pero no cómo se hacen. El cómo lo implementa app: con Firebase en FirebaseRoomRepository o en memoria en DemoRoomRepository.
-
+- **Los modelos de datos** (`Models`): qué es una sala (**Room**), un contenido (**Content**), los filtros (**Filters**) o un voto (**Vote**).
+- **Las reglas de negocio**: cómo se une alguien a una sala, cómo se vota y se detecta un *match* (**RoomLogic**), cómo se genera y valida el PIN (**GeneradorCodigo**) y cómo se carga el catálogo poco a poco (**EndlessCatalog**).
+- **Los contratos** (`Repositories`): las interfaces **RoomRepository** y **CatalogRepository** dicen *qué* operaciones existen (crear sala, unirse, votar, obtener el catálogo…), pero no *cómo* se hacen. El *cómo* lo implementa `app`: con Firebase en **FirebaseRoomRepository**, en memoria en **DemoRoomRepository** y con TMDB/IGDB en **ContentRepository**.
+ 
+Al no depender de Android, sus tests se ejecutan con JUnit 5 sin emulador, y la misma lógica podría reutilizarse en otra aplicación (por ejemplo, la versión de escritorio).
+### Jerarquia coswipe-core 
+<pre>
+coswipe-core/
+├── .gitignore
+├── build.gradle.kts                   librería Kotlin pura (sin Android)
+└── src/
+    ├── main/java/com/coswipe/app/
+    │   ├── domain/                    MODEL (dominio)
+    │   │   ├── <b>EndlessCatalog</b>         carga el catálogo poco a poco
+    │   │   ├── <b>Models</b>                 Room, Content, Filters, RoomLogic...
+    │   │   └── <b>Repositories</b>           contratos (interfaces) de datos
+    │   └── utilidades/
+    │       └── <b>GeneradorCodigo</b>        genera y valida el PIN de sala
+    └── test/java/com/coswipe/app/     tests unitarios (JUnit 5)
+        ├── domain/
+        │   └── <b>RoomLogicTest</b>          reglas de sala y votación
+        └── utilidades/
+            └── <b>GeneradorCodigoTest</b>    generación del PIN
+</pre>
 ### Jerarquia componentes
 <pre>
 componentes/
