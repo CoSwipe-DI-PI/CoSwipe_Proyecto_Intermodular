@@ -15,7 +15,7 @@ Relacion entre la app Android y el servidor SpringBoot(TomCat), el servidor resp
 Direccion concreta del servidor , formada por metodo HTTP y una ruta , que hace una sola cosa cuando la app la llama.
 
 **Cada accion del usuario en una pantalla es una llamada a un Endpoint.**
-#### Metodos HTTP
+### Metodos HTTP
 El metodo dice que queremos hacer y la ruta dice con que:
 
 ---
@@ -30,7 +30,7 @@ El metodo dice que queremos hacer y la ruta dice con que:
 ---
 
 
-#### Endpoints de salas
+### Endpoints de salas
 En coswipe-core: **src/main/java/com/coswipe/app/domain/Repositories.kt** tenemos la interfaz RoomRepository con las funciones:
  
 ---
@@ -51,7 +51,7 @@ En coswipe-core: **src/main/java/com/coswipe/app/domain/Repositories.kt** tenemo
  
 ---
  
-#### Endpoints de usuario
+### Endpoints de usuario
 En coswipe-core: **src/main/java/com/coswipe/app/domain/Usuario.kt** tenemos la interfaz AuthRepository:
  
 ---
@@ -65,7 +65,7 @@ En coswipe-core: **src/main/java/com/coswipe/app/domain/Usuario.kt** tenemos la 
  
 ---
  
-#### Endpoints nuevos
+### Endpoints nuevos
 Salen de los requisitos nuevos:
  
 ---
