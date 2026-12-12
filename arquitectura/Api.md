@@ -16,7 +16,7 @@ Direccion concreta del servidor , formada por metodo HTTP y una ruta , que hace 
 
 Cada accion del usuario en una pantalla es una llamada a un Endpoint.
 #### Metodos HTTP
-El metodo dice que quieres hacer y la ruta dice con que:
+El metodo dice que queremos hacer y la ruta dice con que:
 
 ---
 
