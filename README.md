@@ -45,7 +45,7 @@ app/
 
 ### coswipe-core
  
-Librería que guarda las **reglas de negocio** de CoSwipe sin depender de Android. Es Kotlin puro: no conoce pantallas, ni Firebase, ni el móvil. En la arquitectura MVVM forma la parte más interna del **Model**.
+Librería que guarda las **reglas de negocio** de CoSwipe sin depender de Android. Es Kotlin puro: no conoce pantallas, ni el móvil. En la arquitectura MVVM forma la parte más interna del **Model**.
  
 Contiene tres cosas:
 - **Los modelos de datos** (`Models`): qué es una sala (**Room**), un contenido (**Content**), los filtros (**Filters**) o un voto (**Vote**).
