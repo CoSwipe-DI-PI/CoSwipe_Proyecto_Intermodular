@@ -14,7 +14,7 @@ Relacion entre la app Android y el servidor SpringBoot(TomCat), el servidor resp
 ### Endpoints
 Direccion concreta del servidor , formada por metodo HTTP y una ruta , que hace una sola cosa cuando la app la llama.
 
-Cada accion del usuario en una pantalla es una llamada a un Endpoint.
+**Cada accion del usuario en una pantalla es una llamada a un Endpoint.**
 #### Metodos HTTP
 El metodo dice que queremos hacer y la ruta dice con que:
 
