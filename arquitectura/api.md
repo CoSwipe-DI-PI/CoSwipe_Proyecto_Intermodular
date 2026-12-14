@@ -25,7 +25,7 @@ El método dice qué quieres hacer y la ruta dice con qué:
 |Método|Significa|Ejemplo en CoSwipe|
 |:---|:---|:---|
 |GET|Leer sin cambiar nada|Ver la sala|
-|POST|Crear algo nuevo|Votar (crea una fila en la tabla voto)|
+|POST|Crear algo nuevo|Votar |
 |PUT|Sustituir algo entero|Cambiar todos los filtros de golpe|
 |DELETE|Borrar|Eliminar la sala|
 
