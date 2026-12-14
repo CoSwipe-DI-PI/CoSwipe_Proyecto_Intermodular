@@ -2,7 +2,7 @@
 <pre>
 app/
 ├── build.gradle.kts                              dependencias del módulo
-├── google-services.json                          configuración de Firebase
+|
 └── src/
     ├── main/
     │   ├── AndroidManifest.xml
@@ -12,7 +12,7 @@ app/
     │   │   │   ├── local/
     │   │   │   │   └── <b>Preferences</b>               idioma guardado (DataStore)
     │   │   │   ├── remote/
-    │   │   │   │   └── <b>FirebaseService</b>           acceso a Auth y Firestore
+    │   │   │   │ 
     │   │   │   └── repository/
     │   │   │       ├── <b>ContentRepository</b>         catálogo TMDB + IGDB
     │   │   │       ├── <b>DemoRoomRepository</b>        salas en local (modo demo)
@@ -50,7 +50,7 @@ Librería que guarda las **reglas de negocio** de CoSwipe sin depender de Androi
 Contiene tres cosas:
 - **Los modelos de datos** (`Models`): qué es una sala (**Room**), un contenido (**Content**), los filtros (**Filters**) o un voto (**Vote**).
 - **Las reglas de negocio**: cómo se une alguien a una sala, cómo se vota y se detecta un *match* (**RoomLogic**), cómo se genera y valida el PIN (**GeneradorCodigo**) y cómo se carga el catálogo poco a poco (**EndlessCatalog**).
-- **Los contratos** (`Repositories`): las interfaces **RoomRepository** y **CatalogRepository** dicen *qué* operaciones existen (crear sala, unirse, votar, obtener el catálogo…), pero no *cómo* se hacen. El *cómo* lo implementa `app`: con Firebase en **FirebaseRoomRepository**, en memoria en **DemoRoomRepository** y con TMDB/IGDB en **ContentRepository**.
+- **Los contratos** (`Repositories`): las interfaces **RoomRepository** y **CatalogRepository** dicen *qué* operaciones existen (crear sala, unirse, votar, obtener el catálogo…), pero no *cómo* se hacen. El *cómo* lo implementa `app`: en memoria en **DemoRoomRepository** y con TMDB/IGDB en **ContentRepository**.
  
 Al no depender de Android, sus tests se ejecutan con JUnit 5 sin emulador, y la misma lógica podría reutilizarse en otra aplicación (por ejemplo, la versión de escritorio).
 ### Jerarquia coswipe-core 
